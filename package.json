@@ -32,13 +32,13 @@
     "@eppo/js-client-sdk-common": "^5"
   },
   "devDependencies": {
-    "@microsoft/api-documenter": "^7.30.20",
-    "@microsoft/api-extractor": "^7.60.1",
+    "@microsoft/api-documenter": "^7.30.21",
+    "@microsoft/api-extractor": "^7.60.2",
     "@types/jest": "^30.0.0",
-    "@typescript-eslint/eslint-plugin": "^8.73.0",
-    "@typescript-eslint/parser": "^8.73.0",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
     "eslint": "^8.57.1",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-import-resolver-typescript": "^4.4.5",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-prettier": "^5.5.7",
