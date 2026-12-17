@@ -343,9 +343,9 @@
     tslib "^2.4.0"
 
 "@eppo/js-client-sdk-common@^5":
-  version "5.0.0"
-  resolved "https://registry.yarnpkg.com/@eppo/js-client-sdk-common/-/js-client-sdk-common-5.0.0.tgz#4055abc56462c8cb2d5901a1fc2a4f07bca7b409"
-  integrity sha512-wC/KY2rHBlwiMl7F9LzqmZu8wDlCj4O7s0iWoll2CuMBrC72vxFgS5MFHsetD4MrgljVCy4QdV+7Kks13pbkBg==
+  version "5.0.3"
+  resolved "https://registry.yarnpkg.com/@eppo/js-client-sdk-common/-/js-client-sdk-common-5.0.3.tgz#5d4a5e35b8770d411953b1efb6466ff9e4df0639"
+  integrity sha512-j9MalAL9uouazDisJKmAQrDqy+ZJEc5y6PlA6yz6DRARFDuCliyZkO6l1Tzo7GnCC4C4qdaJsbxdKcFZatcatg==
   dependencies:
     buffer "npm:@eppo/buffer@6.2.0"
     js-base64 "^3.7.7"
