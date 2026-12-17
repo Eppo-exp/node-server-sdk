@@ -1,3 +1,5 @@
+# The trusted publisher for this package on npmjs.com must name this repository and this workflow
+# file, and it must allow `npm publish`.
 name: Publish to NPM
 on:
   release:
@@ -40,6 +42,9 @@ jobs:
   publish:
     needs: test-packaged-node-sdk
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write # npm trusted publishing (OIDC)
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
@@ -67,24 +72,21 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '22.x'
+          # Trusted publishing needs Node >= 22.14 and npm >= 11.5.1. Node 22 ships npm 10.
+          node-version: '24.x'
       - run: yarn install --frozen-lockfile
       - run: yarn test
 
+      # npm authenticates with the workflow's OIDC token. No NPM_TOKEN.
       - name: Publish Latest
-        uses: JS-DevTools/npm-publish@v3
         if: ${{ !github.event.release.prerelease && !steps.version.outputs.prerelease }}
-        with:
-          token: ${{ secrets.NPM_TOKEN }}
-          access: public
+        run: npm publish --access public
 
       - name: Publish Pre-release
-        uses: JS-DevTools/npm-publish@v3
         if: ${{ github.event.release.prerelease && steps.version.outputs.prerelease }}
-        with:
-          token: ${{ secrets.NPM_TOKEN }}
-          access: public
-          tag: ${{ steps.version.outputs.prerelease }}
+        run: npm publish --access public --tag "$PRERELEASE_TAG"
+        env:
+          PRERELEASE_TAG: ${{ steps.version.outputs.prerelease }}
 
       - name: Upload npm debug log
         if: failure()  # This step will run only if the previous steps failed
