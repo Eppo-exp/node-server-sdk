@@ -1,3 +1,5 @@
+# The trusted publisher for this package on npmjs.com must name this repository and this workflow
+# file, leave the environment blank, and allow `npm publish`.
 name: Publish to NPM
 on:
   release:
@@ -16,15 +18,18 @@ jobs:
 
       - name: Parse version from tag
         id: version
-        uses: release-kit/semver@v2
+        uses: release-kit/semver@97491c46500b6e758ced599794164a234b8aa08c # v2
 
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
 
       - run: |
-          echo "Testing SDK Package with version tag ${{ steps.version.outputs.full }}"
-          echo "Loading SDK at ref ${{ github.ref_name }}"
+          echo "Testing SDK Package with version tag $VERSION"
+          echo "Loading SDK at ref $REF_NAME"
+        env:
+          VERSION: ${{ steps.version.outputs.full }}
+          REF_NAME: ${{ github.ref_name }}
 
       - uses: Eppo-exp/sdk-test-data/.github/actions/test-server-package@main
         with:
@@ -40,22 +45,29 @@ jobs:
   publish:
     needs: test-packaged-node-sdk
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write # npm trusted publishing (OIDC)
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
       - name: Parse version from tag
         id: version
-        uses: release-kit/semver@v2
+        uses: release-kit/semver@97491c46500b6e758ced599794164a234b8aa08c # v2
 
       - name: Display Release Plan
         if: ${{ !github.event.release.prerelease && !steps.version.outputs.prerelease }}
         run: |
-          echo "Publishing release ${{ steps.version.outputs.full }}"
+          echo "Publishing release $VERSION"
+        env:
+          VERSION: ${{ steps.version.outputs.full }}
 
       - name: Display Pre-release Plan
         if: ${{ github.event.release.prerelease && steps.version.outputs.prerelease }}
         run: |
-          echo "Publishing pre-relese ${{ steps.version.outputs.full }}"
+          echo "Publishing pre-release $VERSION"
+        env:
+          VERSION: ${{ steps.version.outputs.full }}
 
       - name: Validate inputs
         if: ${{ (github.event.release.prerelease && !steps.version.outputs.prerelease) || (!github.event.release.prerelease && steps.version.outputs.prerelease) }}
@@ -67,24 +79,21 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '22.x'
+          # Trusted publishing needs Node >= 22.14 and npm >= 11.5.1. Node 22 ships npm 10.
+          node-version: '24.x'
       - run: yarn install --frozen-lockfile
       - run: yarn test
 
+      # npm authenticates with the workflow's OIDC token. No NPM_TOKEN.
       - name: Publish Latest
-        uses: JS-DevTools/npm-publish@v3
         if: ${{ !github.event.release.prerelease && !steps.version.outputs.prerelease }}
-        with:
-          token: ${{ secrets.NPM_TOKEN }}
-          access: public
+        run: npm publish --access public
 
       - name: Publish Pre-release
-        uses: JS-DevTools/npm-publish@v3
         if: ${{ github.event.release.prerelease && steps.version.outputs.prerelease }}
-        with:
-          token: ${{ secrets.NPM_TOKEN }}
-          access: public
-          tag: ${{ steps.version.outputs.prerelease }}
+        run: npm publish --access public --tag "$PRERELEASE_TAG"
+        env:
+          PRERELEASE_TAG: ${{ steps.version.outputs.prerelease }}
 
       - name: Upload npm debug log
         if: failure()  # This step will run only if the previous steps failed
