@@ -32,8 +32,8 @@
     "@eppo/js-client-sdk-common": "^5"
   },
   "devDependencies": {
-    "@microsoft/api-documenter": "^7.30.21",
-    "@microsoft/api-extractor": "^7.60.2",
+    "@microsoft/api-documenter": "^7.30.24",
+    "@microsoft/api-extractor": "^7.61.2",
     "@types/jest": "^30.0.0",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
@@ -57,9 +57,18 @@
   },
   "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e",
   "resolutions": {
-    "@types/node": "^20.0.0"
+    "@types/node": "^20.0.0",
+    "**/@jest/reporters/glob": "^15.0.14",
+    "**/jest-config/glob": "^15.0.14",
+    "**/jest-runtime/glob": "^15.0.14",
+    "**/test-exclude/glob": "^15.0.14",
+    "**/test-exclude/minimatch": "^11.0.25",
+    "**/@microsoft/api-extractor/semver": "^7.8.6",
+    "**/@rushstack/node-core-library/semver": "^7.8.6"
   },
   "resolutionRationales": {
-    "@types/node": "Pinned to ^20 to keep the dev type surface aligned with engines.node >=20.x; newer @types/node would let consumer code use APIs that are not available on Node 20."
+    "@types/node": "Pinned to ^20 to keep the dev type surface aligned with engines.node >=20.x; newer @types/node would let consumer code use APIs that are not available on Node 20.",
+    "glob, minimatch": "jest 30 and test-exclude 7 require versions with advisories. Dev only. Remove when they accept glob 15.0.14 and minimatch 11.0.25.",
+    "semver": "api-extractor and @rushstack/node-core-library require ~7.7.4, which has an advisory. Dev only. Remove each override when its package accepts 7.8.6."
   }
 }
